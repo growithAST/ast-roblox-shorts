@@ -1,28 +1,28 @@
 ---
 name: ast-roblox-shorts
-description: ast-roblox-shorts by Grow With AST (Abhijeet Tomar), based on the open-source roblox-shorts kit (MIT, see LICENSE). Use when someone asks to make a Roblox short, a Roblox story video (family comedy like "My sister can UNDO anything", a town-rule "In this town" story, scary, school drama, or their own script), a blocky game-world story short for YouTube Shorts, TikTok or Reels, or says "make me a roblox story". Also use to set up, voice, preview, fix or re-render one of these videos, or to help get a Fish Audio or ElevenLabs key for the voice. Version 3.8.
+description: ast-roblox-shorts by Grow With AST (Abhijeet Tomar), based on the open-source roblox-shorts kit (MIT, see LICENSE). Use when someone asks to make a Roblox short, a Roblox story video (family comedy like "My sister can UNDO anything", a town-rule "In this town" story, scary, school drama, or their own script), a blocky game-world story short for YouTube Shorts, TikTok or Reels, or says "make me a roblox story". Also use to set up, preview, fix or re-render one of these videos. The voice is always the person's own recorded voice-over of the script (no AI voice, no keys). Version 3.8.
 ---
 
 # AST Roblox Shorts (by Grow With AST, based on roblox-shorts 3.8)
 
 > Grow With AST edition. Made and maintained by Abhijeet Tomar for the Grow With AST channel. Built on the MIT-licensed roblox-shorts kit (copyright Mr omi, see `LICENSE`). Style rules measured from other channels are for structure only: never copy their jokes, lines or characters.
 
-A vertical story short in a blocky game world: block avatars with pixel faces that lip-sync, a world that is different every time (suburb, meadow, town square, shop street, rooms, or a place built from a free 3D kit), people walking and cars driving, word captions, a kid's voice, music and sound effects. Everything is drawn in code by the three.js engine in `template/`. The person needs no Roblox Studio, no Blender and no coding.
+A vertical story short in a blocky game world: block avatars with pixel faces that lip-sync, a world that is different every time (suburb, meadow, town square, shop street, rooms, or a place built from a free 3D kit), people walking and cars driving, word captions, the person's own voice-over, music and sound effects. The voice is the person's own voice-over: after the script is approved they record it and give you the file. Everything else is drawn in code by the three.js engine in `template/`. The person needs no Roblox Studio, no Blender and no coding.
 
-This skill is complete on its own: it sets up everything it needs, it does the voice itself (`voice.mjs`) and it renders itself (`render.mjs`). Never search a marketplace, install other skills or use the computer's built-in voices for it.
+This skill is complete on its own: it sets up everything it needs, it times the person's own recording itself (`voice.mjs own`, word times from whisper.cpp on this computer) and it renders itself (`render.mjs`). **Never make a voice with AI** (no text-to-speech, no voice clones, no Fish Audio, no ElevenLabs, no computer read-aloud voices) and never ask for an API key. Never search a marketplace or install other skills for it.
 
 The person only makes choices. You run every command and write every file. Explain in plain words, never show code unless asked. Never ask the person to paste a key into the chat.
 
 ## The flow
 
-Do the steps in order. A step marked **STOP** ends your turn: show the thing, ask, and wait. If the person already gave a rule, a story or a script, skip to the step after it. If they say "just make it", pick your top idea and the default voice, and stop only at step 6.
+Do the steps in order. A step marked **STOP** ends your turn: show the thing, ask, and wait. If the person already gave a rule, a story or a script, skip to the step after it. If they say "just make it", pick your top idea and write the script, then stop at step 4 for their recording and at step 6.
 
 | # | Step | The person gets | Stop? |
 |---|---|---|---|
 | 1 | Set up (first time only) | "Ready" | no |
 | 2 | Story ideas | 10 ideas, your top 3 | **STOP: they pick one** |
 | 3 | Script | the full script and its length | **STOP: they approve or edit** |
-| 4 | Voice | one sample clip | **STOP: they approve the voice** |
+| 4 | Voice-over | a request to record the script | **STOP: they send their recording** |
 | 5 | Plan | cast, places, moods in 5–8 lines | no |
 | 6 | Build and check | a sheet of stills | **STOP: they approve the look** |
 | 7 | Render | the video file | **STOP: what to change?** |
@@ -47,9 +47,9 @@ The workspace is the folder `roblox-shorts` in the person's home folder (`~/robl
    - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File <this skill>\template\install\node.ps1`
 
    Its last line is `NODE=<path>`. Use that path as `node` (and the `npm` next to it) for every command in this skill. A line starting with `FAILED:` says what to tell the person.
-2. Copy everything inside this skill's `template/` folder into the workspace. Never copy over a file that is already there (the person's `.env`, `history.json` and finished videos stay).
-3. In the workspace run `node setup.mjs`. It installs three.js, a browser for drawing the frames, ffmpeg and the free voice (a few minutes and about 400 MB the first time), draws one test picture and prints `READY`. A line starting with `FAIL` says what to do. **Run it in the foreground and wait for it** (give the command a 20-minute limit); never start it in the background and tell the person you will notify them: you would never see it finish. Tell the person first: "Installing now. This takes 5 to 15 minutes depending on your internet." If nothing new is printed for 5 minutes, stop it and run `node setup.mjs` again: it is safe to repeat and carries on with what is already downloaded.
-4. **The voice key.** Ask which voice they'll use: ElevenLabs (free plan, its own voices), Fish Audio's "Roblox rant" (by hand on a free account, or automatic with an API key that has credit), or both. Every route except the plain free voice needs an ElevenLabs key: Fish gives no word times and the skill gets them from ElevenLabs. If `node voice.mjs check` shows no key: create `.env` in the workspace and open it for them (Mac: `touch ~/roblox-shorts/.env && open -e ~/roblox-shorts/.env`; Windows: `notepad %USERPROFILE%\roblox-shorts\.env`), tell them to put one line `ELEVENLABS_API_KEY=<their key>` (and `FISH_AUDIO_API_KEY=<key>` if they have Fish credit), save, and say "done". Never ask for the key in the chat. If they have no key yet, walk them through **Getting a voice key** below. Run `check` again and confirm it says `set`.
+2. Copy everything inside this skill's `template/` folder into the workspace. Never copy over a file that is already there (the person's `history.json` and finished videos stay).
+3. In the workspace run `node setup.mjs`. It installs three.js, a browser for drawing the frames and ffmpeg (a few minutes and about 400 MB the first time), draws one test picture and prints `READY`. A line starting with `FAIL` says what to do. **Run it in the foreground and wait for it** (give the command a 20-minute limit); never start it in the background and tell the person you will notify them: you would never see it finish. Tell the person first: "Installing now. This takes 5 to 15 minutes depending on your internet." If nothing new is printed for 5 minutes, stop it and run `node setup.mjs` again: it is safe to repeat and carries on with what is already downloaded.
+4. **Word timing.** Run `node voice.mjs check`. `READY` means whisper.cpp and a model are on this computer: the person's recording gets exact word times. If it says `missing`, the video still works (lines are cut at the breaths between them, word times estimated); tell the person once that installing whisper.cpp (`brew install whisper-cpp` plus a ggml model in `~/.whisper-models/`) makes the captions exact. No keys, no accounts.
 5. Tell the person "Ready".
 
 **One video at a time.** The video is built in the workspace itself (`story.json`, `voice/`, `scenes/<name>.js`, `stills/`, `out/`). Before starting a new story when the workspace already has one, move that video's `story.json`, `voice/`, `out/`, `stills/` and its scene file into `done/<its short name>/`, and put back the template's example `story.json`.
@@ -71,20 +71,23 @@ For a town-rule story ("In this town…", shape A), follow `town-story.md` here 
 
 ### 3. Script (STOP)
 
-Write it for the length they want (default 45 s; shape F: words = seconds × 5, other shapes × 4.3). For a short one (15–25 s) use the premise + two proofs + one encounter with a roast + the twist: 5–9 lines. Show plain lines with the title and the word count, and ask: "Change anything, or shall I voice it?"
+Write it for the length they want (default 45 s; shape F: words = seconds × 5, other shapes × 4.3). For a short one (15–25 s) use the premise + two proofs + one encounter with a roast + the twist: 5–9 lines. Show plain lines with the title and the word count, and ask: "Change anything, or is it ready for you to record?"
 
-### 4. Voice (STOP)
+### 4. Voice-over (STOP)
 
-Write `story.json` in the workspace: copy the shape of the template's `story.json`, one beat per sentence or phrase, every beat `"style": "town"`, without the `"example"` and `"seconds"` fields.
+Write `story.json` in the workspace: copy the shape of the template's `story.json`, one beat per sentence or phrase, every beat `"style": "town"`, without the `"example"`, `"seconds"` and `"voice"` fields. Add `"lang"` if the script is not English (whisper.cpp language code, e.g. `"hi"`).
 
-1. Run `node voice.mjs check`. It says which voices are ready (it never prints keys).
-2. **Pick the voice:**
-   - **Fish Audio key set:** Fish, with the "Roblox Rant" kid voice (the voice these shorts are known for; it is the default).
-   - **Else ElevenLabs key set:** ElevenLabs, with the voice in `story.json` `"voice"` or the skill's default.
-   - **Fish by hand (a free Fish account, no API credit):** the person wants the "Roblox Rant" voice but has no Fish credit. Run `node voice.mjs chunks`: it splits the script into pieces of 500 characters or less (whole lines) and prints them. Walk the person through it: open https://fish.audio/m/e0fbbf9e5123434fb77c7a7eeaacb312 (the "Roblox rant" voice) → **Use Voice** → paste piece 1 exactly as printed (the `[long pause]` tags make the gaps between lines) → **Generate Speech** → **Download** (an upgrade pop-up may appear: close it, the file still downloads); then piece 2, and so on, in order. The files land in their Downloads folder: leave them there. Right after showing the pieces, run `node voice.mjs import --wait` (add `--speed 1.1` if it sounds slow) and let it run: it watches Downloads and carries on by itself once every piece is downloaded, so the person never has to say "done". It cuts every piece into its lines and writes the same files as `make`. **Word timing:** Fish gives none. With an ElevenLabs key that has "Forced Alignment" access, `import` gets the exact time of every word from ElevenLabs (free plan works); without it, the lines are cut at the long pauses and word times are estimated (captions can drift a little inside a line). Skip steps 3–4 below; give them `voice/voice.mp3` to listen to. If a line starts in the wrong place, have them generate that piece again.
-   - **Else the free voice** (no account, no key). Say once: "The free voice works right now. If you want the voice these shorts are known for, I can help you get a Fish Audio key (or an ElevenLabs key) in two minutes." If they want a key, walk them through **Getting a voice key** below, one step at a time, then run `check` again.
-3. `node voice.mjs sample --text "<the first two sentences>"` and give them the file to listen to. Wait for an OK. (If they said "just make it", skip the sample: it spends voice credit for nothing.)
-4. `node voice.mjs make --pause 0.08`, then read the words a minute it prints. The target is the story shape's pace in `script.md` (240–270 for the default shape). Too slow: add `--speed 1.05` up to `1.3` (the free voice speaks slowly: it starts at 1.5 by itself; go up to 2.0 if the render still says too slow) and run again; too fast: lower it. In range, leave it. Fish takes vary, so check every time. `make` also writes `voice/mouth.json` (the lip-sync); after any re-voice run `node mouth.mjs` too.
+1. **Ask the person to record the approved script.** Show the script once more as numbered lines and say, in one message:
+   - "Please record this script in your own voice and send me the file (drag it into the chat, or tell me where it is saved)."
+   - Read it in one take, top to bottom, word for word as written: the captions follow these exact words.
+   - Fast and full of energy (these shorts run at about 4–5 words a second), with a short breath between lines, no long gaps.
+   - Any phone or mic is fine; any file works (mp3, m4a, wav, a phone video). A quiet room, phone 15–20 cm from the mouth.
+   - A slip is fine: just say the line again; or tell me and I will mark which take to keep.
+
+   **STOP and wait for the file.** Never make a voice yourself, never offer an AI voice.
+2. When the file arrives: `node voice.mjs own "<path to the file>"` (add `--lang <code>` for a non-English script). It keeps the recording as it is (only the silence before the first word and after the last is trimmed), times every word against the script with whisper.cpp, and writes `voice/voice.mp3`, `voice/timing.json` and `voice/mouth.json` (lip-sync).
+3. Read its last line: the words a minute and how the word times were found. The target is the story shape's pace in `script.md` (240–270 for the default shape). Too slow: either ask for a faster take, or run it again with `--speed 1.05` up to `1.25` (it speeds the recording up, pitch kept; say so to the person). If it says whisper heard under half the script's words, the recording does not match the script: tell the person which lines differ and ask for a new take, or change the script to their words with their yes.
+4. Tell the person the length and pace in one line and go on to step 5 (no stop). After any new recording run `node voice.mjs own` again (it rewrites the lip-sync too).
 
 ### 5. Plan the shots (no stop)
 
@@ -218,35 +221,10 @@ Then `node plan-scene.mjs <name>`: it fits the cuts to the voice (about one a se
 
 Optional live view: `node render.mjs preview` (start it in the background); the person opens the printed address and clicks to play with sound.
 
-## Getting a voice key
-
-Keys live in a file named `.env` in the workspace folder, one per line. Create the file for the person (`touch ~/roblox-shorts/.env` then `open -e ~/roblox-shorts/.env` on Mac; on Windows `notepad %USERPROFILE%\roblox-shorts\.env`), and tell them to paste the line, save and close it. **Never ask them to paste a key into the chat.** Then run `node voice.mjs check` to confirm it says `set`.
-
-**Fish Audio** (the "Roblox Rant" voice these shorts are known for). A free Fish account works **by hand** (step 4, "Fish by hand": about 7 minutes of speech a month, personal use). For the skill to do it automatically, the API needs credit:
-1. Go to https://fish.audio and sign up (Google sign-in works).
-2. Open https://fish.audio/app/api-keys and click **Create** (or **New API Key**). Copy the key.
-3. Fish charges per use: add a little credit on the billing page if the account has none (a short costs cents).
-4. In `.env` add: `FISH_AUDIO_API_KEY=<the key>`
-
-**ElevenLabs:**
-1. Go to https://elevenlabs.io and sign up (the free plan works for testing).
-2. In the left menu, **Developers** → **API Keys** → **Create Key**. Name it, then set **Text to Speech: Access**, **Voices: Write**, **Voice Generation: Access** and **Forced Alignment: Access** (the exact word times for a Fish voice made by hand). Everything else stays No Access. **Create Key**, then **Copy**.
-3. In `.env` add: `ELEVENLABS_API_KEY=<the key>`
-
-If both are set, Fish is used unless `story.json` says `"voice": { "provider": "elevenlabs", "id": "<voice id>" }`.
-
-**The "Roblox Rant" voice on ElevenLabs (a clone):** the free ElevenLabs plan can't use shared voices, so the raw voice
-file is in the Discord (#free-skills). With an ElevenLabs plan that allows Instant Voice Clone:
-1. ElevenLabs → **Voices** → **Create a voice** → **Instant Voice Clone**, upload the raw voice file, tick that you have the
-   right to use it (the voice's maker allows it), name it "Roblox Rant", save.
-2. Open the new voice, copy its **Voice ID**.
-3. Put it in `story.json`: `"voice": { "provider": "elevenlabs", "id": "<that id>" }`.
-
-**Voice errors:** `NO_KEY` or `AUTH_FAILED`: the key is missing or wrong; make a new one. `OUT_OF_CREDITS` (or HTTP 402/429 about quota): the plan is out of characters or credit; say so plainly and offer the free voice or the other provider.
-
 ## Rules that don't bend
 
-- **Stop at every STOP.** No voice credits and no build time on a story the person hasn't approved.
+- **Stop at every STOP.** No build time on a story the person hasn't approved, and nothing is voiced until the person sends their own recording.
+- **Only the person's own voice.** Never text-to-speech, a voice clone, a voice service or a key.
 - **The person's own script is never rewritten** without their yes.
 - **Every video is new:** new rule, new names, new cast, new places, a new theme or seed. The place plan and `history.json` enforce it; never work round a refusal by renaming a place or faking `"repeat"`.
 - **Never turn off the frame check** or edit engine or scene code to get a render through. Change the story: a different place, a different `does`, people apart.
@@ -259,7 +237,7 @@ file is in the Discord (#free-skills). With an ElevenLabs plan that allows Insta
 
 ## Settings in story.json
 
-`"captions": false` (the scene draws the captions in this look), `"keys": [...]` (coloured key words: the rule's thing, names, counted numbers), `"caption"` for another caption style (api.md). Music: `"music": "audio/bg.mp3"`, `"musicVolume": 0.12`, `"sound": { "bed": "none", "music": -14 }`; no music: `"music": null` and `"sound": { "bed": "none", "music": false }`. Sound effects are automatic; `"sfx": false` turns them off. Voice: `"voice": { "provider": "fish" | "elevenlabs" | "free", "id": "<voice id>" }`.
+`"captions": false` (the scene draws the captions in this look), `"keys": [...]` (coloured key words: the rule's thing, names, counted numbers), `"caption"` for another caption style (api.md). Music: `"music": "audio/bg.mp3"`, `"musicVolume": 0.12`, `"sound": { "bed": "none", "music": -14 }`; no music: `"music": null` and `"sound": { "bed": "none", "music": false }`. Sound effects are automatic; `"sfx": false` turns them off. Voice: always the person's recording (`node voice.mjs own <file>`); `"lang"` sets its language for whisper.cpp (default `en`).
 
 ## Files
 
@@ -268,12 +246,12 @@ file is in the Discord (#free-skills). With an ElevenLabs plan that allows Insta
 - `town-story.md`, `town-story-examples.md`: the town-rule story method ("In this town…"), built in: no second skill to install.
 - `look.md`: pacing, shots, acting, captions and sound, measured from viral shorts.
 - `api.md`: characters, faces, lip-sync, worlds, kits, models, light, camera, captions, the frame check.
-- `template/`: the workspace: `setup.mjs`, `voice.mjs`, `mouth.mjs`, `render.mjs`, `pf.mjs`, the engine, `lib/blocky/`, music and sound effects, textures, fonts, the example `scenes/balloons.js` + `story.json`, `install/node.sh|ps1`.
+- `template/`: the workspace: `setup.mjs`, `voice.mjs` (times the person's own recording), `mouth.mjs`, `render.mjs`, `pf.mjs`, the engine, `lib/blocky/`, music and sound effects, textures, fonts, the example `scenes/balloons.js` + `story.json`, `install/node.sh|ps1`.
 
 ## When something fails
 
 - `Missing packages` or a module not found: run `node setup.mjs` again in the workspace.
-- `voice/timing.json has N lines but story.json has M beats`: the lines changed after voicing; run `node voice.mjs make` again.
+- `voice/timing.json has N lines but story.json has M beats`: the lines changed after the recording was timed; if the person's recording already says the new lines, run `node voice.mjs own <file>` again, otherwise ask for a new take.
 - `Failed to fetch dynamically imported module`: a beat names a scene file that doesn't exist.
 - **Slow render:** every command prints `drawing with: …`. A graphics card's name there means it is in use (a 30 s video takes minutes). `drawing with: software` means no usable graphics card was found: the render then draws the 3D picture at 60 % size with lighter shadows by itself (about 3-4 times faster than full size, nearly the same look, captions stay sharp), and still takes much longer than with a card. Read the `ESTIMATE:` line to the person, offer `--draft` and a shorter video, and suggest updating the graphics driver. `--full` forces full size (several times slower). `FK_GL=d3d11` (Windows), `FK_GL=gl` or `FK_GL=vulkan` before the command tries one backend first; `FK_GL=software` forces the slow safe one if frames come out black or wrong.
 - **`npm install did not finish` / `ENOTFOUND` / `ECONNRESET`:** a dropped connection. `setup.mjs` already retries 3 times; if it still fails, check the internet and run `node setup.mjs` again.
@@ -282,9 +260,7 @@ file is in the Discord (#free-skills). With an ElevenLabs plan that allows Insta
 - **`net::ERR_ABORTED` or `FAIL: the renderer could not open its local page`** (Windows): a firewall or antivirus is blocking Node.js from talking to this computer. The render already retries 3 times. Tell the person: allow Node.js through Windows Firewall / their antivirus (it only talks to 127.0.0.1), then run the same command again.
 - **`REFUSED: slower or flatter than the playbook`** with `PACE:` or `PLACES:` lines: do what each line says (more `d.cut` shots in the named lines, or voice it again with the `--speed` it gives), then render again. Only when the person asked for a slow, calm video: add `"pace": "<their reason>"` to story.json.
 - **Stills work but the video doesn't:** read the `CLIP`, `FRAME`, `BIG` and `ISSUE` lines it prints, fix those shots, make stills of them again, then the video.
-- **`ElevenLabs alignment not used: HTTP 401`:** the ElevenLabs key has no "Forced Alignment" access. The voice still works (lines are cut at the pauses); for exact word times, make a key with Forced Alignment on (Getting a voice key).
-- **`OUT_OF_CREDITS`, an upgrade pop-up on fish.audio, or HTTP 402/429:** the voice account is out of credit or free minutes. Say so plainly and offer: the other provider, Fish by hand on another free account, or the free voice.
-- **`NO_FILES` (Fish by hand):** the pieces weren't downloaded yet, or the browser saves somewhere else: put them in `voice/fish/` (any names, any order of download is fine as long as piece 1 was downloaded first), then run `node voice.mjs import`.
+- **`NO_FILE`:** the recording's path is wrong or missing: ask the person where it is saved (or to drag it into the chat), then run `node voice.mjs own "<path>"` again.
+- **`whisper heard only N%`:** the recording is not the approved script, or `--lang` is wrong. Find the lines that differ, then ask for a new take or (with their yes) change the script to what they said.
 - **`PLACES: ... same as` / `REFUSED: fix the place plan`:** this video repeats a recent one. Pick another world kind, theme, seed or kit (never rename to dodge it).
 - **The agent tool says "Our servers are experiencing high traffic" (Antigravity):** that is the tool's server, not this skill. Wait a minute and say "continue"; nothing is lost.
-- **Windows: "Do you want to create this file?" when the `.env` opens in Notepad:** click Yes.

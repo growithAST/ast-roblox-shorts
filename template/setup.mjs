@@ -1,6 +1,6 @@
 // One-time setup of the workspace. Needs only Node.js 20 or newer. Run it in the workspace folder:
 //   node setup.mjs
-// It installs the packages (three.js, a browser for rendering, ffmpeg, the free voice), then renders one test picture.
+// It installs the packages (three.js, a browser for rendering, ffmpeg), then renders one test picture.
 // Safe to run again: it only does what is missing.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,7 +13,7 @@ const major = Number(process.versions.node.split('.')[0])
 if (major < 20) { say(false, `Node.js ${process.versions.node} is too old. Install Node.js 20 or newer from https://nodejs.org (the LTS button), then run this again.`); process.exit(1) }
 say(true, `Node.js ${process.versions.node}`)
 
-const need = ['three', 'puppeteer', 'ffmpeg-static', 'msedge-tts']
+const need = ['three', 'puppeteer', 'ffmpeg-static']
 const missing = () => need.filter((n) => !fs.existsSync(path.join(ROOT, 'node_modules', n)))
 if (missing().length) {
   console.log(`Installing packages (${missing().join(', ')}). The first time downloads a browser, about 200 MB, and takes a few minutes...`)

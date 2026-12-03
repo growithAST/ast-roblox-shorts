@@ -6,10 +6,6 @@
  "captions": false,
  "music": "audio/bg.mp3",
  "musicVolume": 0.12,
- "voice": {
-  "provider": "fish",
-  "id": "e0fbbf9e5123434fb77c7a7eeaacb312"
- },
  "keys": [
   "balloon",
   "grape",

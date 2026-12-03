@@ -1,4 +1,4 @@
-// Lip-sync data for scenes. `voice.mjs make` writes voice/mouth.json from the voice itself: for every video frame, how
+// Lip-sync data for scenes. `voice.mjs own` writes voice/mouth.json from the voice itself: for every video frame, how
 // open the mouth is (loudness) and whether the sound is bright ("ee": wide) or dark ("oo": round). No AI model.
 //   create:  state.mouth = await loadMouth()
 //   update:  kid.speak(kidIsTalking ? mouthAt(state.mouth, globalT) : null)

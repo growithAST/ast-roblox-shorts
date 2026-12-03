@@ -103,7 +103,7 @@ beatPose(c, ph)                                     // or the dance: arm up, two
 - Cut on the chant: `const n = d.cut('huss', 'huss', 'huss')` and a different `d.shot` per `n` (medium, low, wide).
 - Crowds: build extras with `someone(seed, { name, scale })`, stand them in rows 5-6 studs apart on an open floor, and
   call `dribble` on each. 12-16 extras is plenty; more slows the render.
-- Voice first: `loadChant` needs `voice/timing.json`, so run `voice.mjs make` before stills.
+- Voice first: `loadChant` needs `voice/timing.json`, so run `voice.mjs own <recording>` before stills.
 - Your own move: write a function of `ph` that calls `c.pose(...)` (whole numbers of `ph` are the hits).
 
 ## Characters
@@ -274,7 +274,7 @@ really built (`kitPlace`, `world`, `indoor` all report themselves) and against t
   "keys": ["balloon", "3", "pia"],
   "beats": [{ "line": "In this town, …", "style": "town", "scene": "<scene>" }] }
 ```
-`"captions": false` turns off the engine's own captions, because the scene's overlay draws them in this look. A beat may also set `"pause"` (seconds of silence after it) and `"emotion"` (a Fish Audio voice tag). An optional `"voice": { "provider": "fish", "id": "…" }` fixes the voice for this video.
+`"captions": false` turns off the engine's own captions, because the scene's overlay draws them in this look. The voice is always the person's own recording (`node voice.mjs own <file>`); `"lang"` (default `en`) tells whisper.cpp which language it is in.
 
 `"caption"` (optional) changes the caption style: `{ "words": 1 | 2 | 3, "keyColors": ["#ffd21f"], "keyCase": "lower" | "upper", "y": 0.66 }`. Several `keyColors` rotate from caption to caption. Three words only fit when the words are short: use 2 for long sentences. Examples: one word at a time `{ "words": 1 }`; coloured key word per line `{ "words": 3, "keyColors": ["#3fd04b", "#39a7ff", "#ff5fb0", "#ff4a3d", "#ffd21f"] }`; red caps key word `{ "words": 3, "keyColors": ["#ff4a3d"], "keyCase": "upper" }`.
 

@@ -303,7 +303,7 @@ if (cmd === 'preview') {
         lens.forEach((l, i) => { if (l > K.max && starts[i] < ending) { const s = starts[i], b = BEATS.filter((x) => x.start <= s + 1e-6).pop(); pace.push(`PACE: line ${(b?.index ?? 0) + 1} holds one shot for ${l.toFixed(1)} s (from ${s.toFixed(1)} s). Cut it on a word in the middle.`) } })
       }
       try { const tm = JSON.parse(fs.readFileSync(path.join(ROOT, 'voice/timing.json'), 'utf8').replace(/^\uFEFF/, '')), words = (tm.lines ?? []).reduce((a, l) => a + (l.words?.length ?? 0), 0), wps = words / (tm.duration || 1)
-        if (words > 8 && wps < K.wps) pace.push(`PACE: the voice is ${wps.toFixed(1)} words a second; the playbook is 3.8-5. Voice it again faster: node voice.mjs make --speed ${Math.min(1.4, 3.9 / wps).toFixed(2)} (then render again).`) } catch {}
+        if (words > 8 && wps < K.wps) pace.push(`PACE: the voice is ${wps.toFixed(1)} words a second; the playbook is 3.8-5. Record it a little faster, or speed up your recording: node voice.mjs own <your file> --speed ${Math.min(1.4, 3.9 / wps).toFixed(2)} (then render again).`) } catch {}
       // places: the playbook moves around (a new place every few lines); a video that never leaves one spot feels flat
       { const need = DUR > 30 ? K.places[1] : DUR > 15 ? K.places[0] : 0, spots = []
         if (need > 1 && shots.length && until >= DUR - 0.01) {
