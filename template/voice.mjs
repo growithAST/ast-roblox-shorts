@@ -25,6 +25,17 @@ const args = process.argv.slice(3)
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : dflt }
 const clean = (t) => t.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim()
 const bare = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '')
+
+// Hinglish: whisper writes Hindi in Devanagari while the script is in Roman letters. Compare both as a consonant skeleton.
+const DEV = { 'क':'k','ख':'k','ग':'g','घ':'g','ङ':'n','च':'c','छ':'c','ज':'j','झ':'j','ञ':'n','ट':'t','ठ':'t','ड':'d','ढ':'d','ण':'n','त':'t','थ':'t','द':'d','ध':'d','न':'n','प':'p','फ':'f','ब':'b','भ':'b','म':'m','य':'','र':'r','ल':'l','व':'v','श':'s','ष':'s','स':'s','ह':'h','अ':'a','आ':'a','इ':'a','ई':'a','उ':'a','ऊ':'a','ए':'a','ऐ':'a','ओ':'a','औ':'a','ऑ':'a','ऋ':'r' }
+const skel = (w) => {
+  if (/[ऀ-ॿ]/.test(w)) return [...w].map((c) => DEV[c] ?? '').join('').replace(/(.)\1+/g, '$1').replace(/(?!^)a/g, '')
+  let r = w.toLowerCase().replace(/ph/g, 'f').replace(/[kgcjtdb]h/g, (m) => m[0]).replace(/sh/g, 's').replace(/ch/g, 'c').replace(/c(?!$)/g, 'k').replace(/c$/, 'c').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/z/g, 'j').replace(/w/g, 'v').replace(/y/g, '')
+  const first = /^[aeiou]/.test(r) ? 'a' : ''
+  r = r.replace(/[aeiou]/g, '').replace(/(?!^)h/g, '')
+  return (first + r).replace(/(.)\1+/g, '$1')
+}
+const lev1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++ } } return d + (a.length - i) + (b.length - j) <= 1 }
 const r3 = (v) => Math.round(v * 1000) / 1000
 
 function readStory() {
@@ -64,11 +75,24 @@ function whisperModel() {
 function transcribe(wav, lang) {
   const cli = whisperCli(), model = whisperModel()
   if (!cli || !model) return null
-  const base = wav.replace(/\.wav$/, '')
-  const r = spawnSync(cli, ['-m', model, '-f', wav, '-l', lang, '-ml', '1', '-sow', '-oj', '-of', base], { encoding: 'utf8', maxBuffer: 1 << 28 })
-  if (r.status !== 0 || !fs.existsSync(base + '.json')) { console.log(`(whisper.cpp did not finish: ${(r.stderr || '').trim().split('\n').pop()}; cutting at the pauses instead)`); return null }
-  const d = JSON.parse(fs.readFileSync(base + '.json', 'utf8'))
-  const ws = (d.transcription || []).map((x) => [String(x.text || '').trim(), x.offsets.from / 1000, x.offsets.to / 1000]).filter(([w]) => bare(w))
+  // Listen in pieces of about 12 s cut at pauses: Devanagari Hindi fills whisper's 30 s window and it drops the rest.
+  const x = readMono(wav), total = x.length / 16000, runs = silentRuns(x, 16000, 0.12), cuts = [0]
+  while (total - cuts[cuts.length - 1] > 16) {
+    const want = cuts[cuts.length - 1] + 12; let best = null, sc = 1e9
+    for (const [a, b] of runs) { const c = (a + b) / 2; if (c <= cuts[cuts.length - 1] + 5) continue; const d = Math.abs(c - want) - Math.min(0.6, b - a) * 3; if (d < sc) { sc = d; best = c } }
+    cuts.push(best && best < total - 2 ? best : want)
+  }
+  cuts.push(total)
+  const ws = []
+  for (let q = 0; q < cuts.length - 1; q++) {
+    const piece = wav.replace(/\.wav$/, `_p${q}.wav`), base = piece.replace(/\.wav$/, '')
+    spawnSync(ffmpegPathSync, ['-v', 'error', '-y', '-i', wav, '-ss', cuts[q].toFixed(3), '-to', cuts[q + 1].toFixed(3), '-c:a', 'pcm_s16le', piece])
+    const r = spawnSync(cli, ['-m', model, '-f', piece, '-l', lang, '-ml', '1', '-sow', '-mc', '0', '-oj', '-of', base], { encoding: 'utf8', maxBuffer: 1 << 28 })
+    if (r.status !== 0 || !fs.existsSync(base + '.json')) { console.log(`(whisper.cpp did not finish: ${(r.stderr || '').trim().split('\n').pop()}; cutting at the pauses instead)`); return null }
+    const d = JSON.parse(fs.readFileSync(base + '.json', 'utf8'))
+    for (const x2 of d.transcription || []) ws.push([String(x2.text || '').trim(), cuts[q] + x2.offsets.from / 1000, cuts[q] + x2.offsets.to / 1000])
+  }
+  for (let i = ws.length - 1; i >= 0; i--) if (!bare(ws[i][0])) ws.splice(i, 1)
   // whisper sometimes squeezes a few words into almost no time: spread such a run over the time up to the next word's end
   for (let i = 0; i < ws.length; i++) {
     if (ws[i][2] - ws[i][1] >= 0.04) continue
@@ -91,7 +115,7 @@ function snapToPauses(at, runs) {
 /** Match the script's tokens to whisper's words (edit-distance alignment); every token gets a time. */
 function alignToScript(tokens, heard) {
   const S = tokens.map(bare), H = heard.map(([w]) => bare(w)), n = S.length, m = H.length
-  const near = (a, b) => a === b || (a.length > 3 && b.length > 3 && (a.startsWith(b) || b.startsWith(a)))
+  const near = (a, b) => { if (a === b || (a.length > 3 && b.length > 3 && (a.startsWith(b) || b.startsWith(a)))) return true; const x = skel(a), y = skel(b); return x.length > 0 && (x === y || (x.length >= 3 && y.length >= 3 && lev1(x, y))) }
   const D = Array.from({ length: n + 1 }, (_, i) => { const row = new Float32Array(m + 1); row[0] = i; return row })
   for (let j = 0; j <= m; j++) D[0][j] = j
   for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j - 1] + (near(S[i - 1], H[j - 1]) ? 0 : 1), D[i - 1][j] + 1, D[i][j - 1] + 1)

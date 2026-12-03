@@ -75,7 +75,7 @@ Write it for the length they want (default 45 s; shape F: words = seconds × 5, 
 
 ### 4. Voice-over (STOP)
 
-Write `story.json` in the workspace: copy the shape of the template's `story.json`, one beat per sentence or phrase, every beat `"style": "town"`, without the `"example"`, `"seconds"` and `"voice"` fields. Add `"lang"` if the script is not English (whisper.cpp language code, e.g. `"hi"`).
+Write `story.json` in the workspace: copy the shape of the template's `story.json`, one beat per sentence or phrase, every beat `"style": "town"`, without the `"example"`, `"seconds"` and `"voice"` fields. Add `"lang"` if the script is not English (whisper.cpp language code, e.g. `"hi"`). A Hinglish script written in Roman letters takes `"lang": "hi"`: `voice.mjs` matches whisper's Devanagari to the Roman words by sound, and listens in ~12 s pieces so long Hindi takes are not cut short.
 
 1. **Ask the person to record the approved script.** Show the script once more as numbered lines and say, in one message:
    - "Please record this script in your own voice and send me the file (drag it into the chat, or tell me where it is saved)."
