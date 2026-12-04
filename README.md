@@ -11,6 +11,29 @@ By Grow With AST (Abhijeet Tomar). Built on the MIT-licensed roblox-shorts kit (
 
 ---
 
+## Quick start: copy and paste this prompt
+
+Open **Claude (Code tab)**, **Antigravity** or **Gemini CLI** on your laptop, paste this whole prompt, and the assistant does the entire setup for you:
+
+```text
+Set up and run the "ast-roblox-shorts" skill from https://github.com/growithAST/ast-roblox-shorts on this computer. Do everything yourself and only ask me for choices.
+
+1. Install the skill: clone the repo into the skills folder of the app you are running in, in a folder named ast-roblox-shorts (skip the clone and run `git pull` if it is already there):
+   - Claude / Claude Code: ~/.claude/skills/ast-roblox-shorts
+   - Antigravity: ~/.gemini/antigravity/skills/ast-roblox-shorts
+   - Gemini CLI: ~/.gemini/skills/ast-roblox-shorts
+   (On Windows use %USERPROFILE% instead of ~. If you are not sure which app you are, or that folder is not supported, clone it to ~/ast-roblox-shorts instead.)
+2. Read SKILL.md in that folder completely and follow it exactly. It installs Node.js, three.js, the rendering browser and ffmpeg by itself (5 to 15 minutes the first time): run the setup in the foreground and keep me posted.
+3. Then start the flow: ask me which kind of story and how long, show 10 story ideas, write the script, and ask me to record it in my own voice. Never use an AI voice and never ask me for an API key.
+4. Run only one render at a time and keep telling me the progress.
+
+Start now.
+```
+
+If the assistant says it cannot find the skill after this, tell it: `Open ~/ast-roblox-shorts/SKILL.md and follow it.` (use the folder it cloned into).
+
+---
+
 ## How it works (the short version)
 
 This repo is an **AI skill**: a folder with a `SKILL.md` file that tells your AI assistant how to run the whole workflow. You install the folder once, then talk to the assistant:
